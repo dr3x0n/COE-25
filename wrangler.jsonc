@@ -1,4 +1,4 @@
-cat > wrangler.jsonc <<'EOF'
+
 {
   "name": "coe-25",
   "compatibility_date": "2026-12-30",
@@ -6,4 +6,3 @@ cat > wrangler.jsonc <<'EOF'
     "directory": "./frontend"
   }
 }
-EOF
