@@ -1,0 +1,9 @@
+cat > wrangler.jsonc <<'EOF'
+{
+  "name": "coe-25",
+  "compatibility_date": "2026-12-30",
+  "assets": {
+    "directory": "./frontend"
+  }
+}
+EOF
