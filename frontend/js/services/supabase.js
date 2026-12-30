@@ -15,7 +15,11 @@ export function createSupabaseProvider(createClient) {
     }
   );
 
-  const home = location.origin + location.pathname;
+  // Use localhost only during local development.
+  // Production always redirects to the live COE25 website.
+  const home = ['localhost', '127.0.0.1'].includes(location.hostname)
+    ? location.origin + location.pathname
+    : 'https://coe-25.drexonkelvix.workers.dev/';
 
   const unwrap = ({ data, error }) => {
     if (error) throw new Error(error.message);
@@ -24,7 +28,10 @@ export function createSupabaseProvider(createClient) {
 
   return {
     signIn: async ({ email, password }) =>
-      unwrap(await sb.auth.signInWithPassword({ email, password })),
+      unwrap(await sb.auth.signInWithPassword({
+        email,
+        password
+      })),
 
     signUp: async ({
       email,
@@ -36,7 +43,10 @@ export function createSupabaseProvider(createClient) {
         email,
         password,
         options: {
-          data: { full_name, registration_number },
+          data: {
+            full_name,
+            registration_number
+          },
           emailRedirectTo: `${home}?flow=signup`
         }
       })),
@@ -44,7 +54,9 @@ export function createSupabaseProvider(createClient) {
     signInWithGoogle: async () =>
       unwrap(await sb.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: home }
+        options: {
+          redirectTo: home
+        }
       })),
 
     sendPasswordReset: async ({ email }) =>
@@ -53,7 +65,9 @@ export function createSupabaseProvider(createClient) {
       })),
 
     updatePassword: async ({ password }) =>
-      unwrap(await sb.auth.updateUser({ password })),
+      unwrap(await sb.auth.updateUser({
+        password
+      })),
 
     resendVerification: async ({ email }) =>
       unwrap(await sb.auth.resend({
