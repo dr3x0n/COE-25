@@ -1,0 +1,8 @@
+cat > .assetsignore <<'EOF'
+.git
+.env*
+.dev.vars
+node_modules
+backend
+wrangler.jsonc
+EOF
