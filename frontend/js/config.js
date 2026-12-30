@@ -8,7 +8,7 @@ const LOCAL_API_URL = 'http://localhost:8000/api/v1';
 
 // Production FastAPI backend.
 // Badilisha URL hii baada ya kupata backend hosting URL.
-const PRODUCTION_API_URL = 'https://coe-25.onrender.com';
+const PRODUCTION_API_URL = 'https://coe-25.onrender.com/api/v1';
 
 export const config = {
   apiBaseUrl: isLocal
