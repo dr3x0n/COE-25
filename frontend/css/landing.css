@@ -1,0 +1,83 @@
+
+/* COE25 HUB - Layout separation */
+
+[hidden] {
+  display: none !important;
+}
+
+/* PUBLIC WEBSITE */
+
+body[data-layout="public"] {
+  min-height: 100vh;
+}
+
+body[data-layout="public"] #shell {
+  display: block;
+  width: 100%;
+  min-height: 60vh;
+}
+
+body[data-layout="public"] #main {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+}
+
+body[data-layout="public"] #navbar {
+  width: 100%;
+}
+
+body[data-layout="public"] #footer {
+  display: block;
+  width: 100%;
+}
+
+/* AUTHENTICATION */
+
+body[data-layout="auth"] #shell {
+  display: block;
+  min-height: 75vh;
+}
+
+body[data-layout="auth"] #main {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+/* AUTHENTICATED DASHBOARD */
+
+body[data-layout="dashboard"] #shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: calc(100vh - 70px);
+}
+
+body[data-layout="dashboard"] #sidebar {
+  display: block;
+  min-width: 0;
+}
+
+body[data-layout="dashboard"] #main {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  body[data-layout="dashboard"] #shell {
+    display: block;
+  }
+
+  body[data-layout="dashboard"] #sidebar {
+    position: fixed;
+    z-index: 100;
+    inset: 0 auto 0 0;
+    width: min(280px, 85vw);
+  }
+
+  body[data-layout="public"] #main {
+    padding: 0;
+  }
+}

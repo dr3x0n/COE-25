@@ -1,0 +1,136 @@
+
+/* GLOBAL */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* PUBLIC LANDING */
+.public-layout #sidebar,
+.public-layout #backdrop {
+  display: none !important;
+}
+
+.public-layout #shell {
+  display: block;
+  width: 100%;
+  max-width: 1240px;
+  margin: auto;
+  padding: 32px 24px;
+}
+
+.public-layout #main {
+  width: 100%;
+  min-width: 0;
+}
+
+/* AUTHENTICATION */
+.auth-layout #sidebar,
+.auth-layout #backdrop {
+  display: none !important;
+}
+
+.auth-layout #shell {
+  min-height: 75vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+}
+
+.auth-layout #main {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+}
+
+/* APPLICATION */
+.app-layout #shell {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: calc(100vh - 70px);
+}
+
+.app-layout #sidebar {
+  min-width: 0;
+}
+
+.app-layout #main {
+  width: 100%;
+  min-width: 0;
+  max-width: 1500px;
+  padding: 32px;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .app-layout #shell {
+    display: block;
+  }
+
+  .app-layout #sidebar {
+    position: fixed;
+    z-index: 100;
+    top: 0;
+    left: 0;
+    height: 100dvh;
+    width: min(280px, 85vw);
+  }
+
+  .app-layout #main {
+    padding: 24px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .public-layout #shell {
+    padding: 20px 16px;
+  }
+
+  .public-layout #main {
+    padding: 0;
+  }
+
+  .auth-layout #shell {
+    min-height: 80vh;
+    padding: 24px 16px;
+  }
+
+  .auth-layout #main {
+    max-width: 100%;
+  }
+
+  .app-layout #main {
+    padding: 20px 15px;
+  }
+
+  h1 {
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}

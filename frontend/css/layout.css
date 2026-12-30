@@ -1,0 +1,26 @@
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;height:60px;padding:0 4vw;background:var(--blue);border-bottom:1px solid #fff4}
+.brand{letter-spacing:.08em;margin-right:auto;font-weight:700;white-space:nowrap}
+#burger{display:none}
+#shell{display:flex;align-items:flex-start}
+#sidebar{width:240px;flex:none;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;background:var(--blue-deep);padding:14px}
+#sidebar h4{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--c);margin:14px 8px 4px}
+#sidebar a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:9px;font-size:.92rem}
+#sidebar a[aria-current=page]{background:var(--y);color:var(--n);font-weight:700}
+#main{flex:1;min-width:0;padding:34px 4vw 70px}
+#main.enter{animation:up .45s}
+#main:focus{outline:none}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.footer{border-top:1px solid #fff3;padding:24px 4vw;font-size:.85rem;display:flex;gap:16px;flex-wrap:wrap}
+.footer a{text-decoration:underline}
+#backdrop{position:fixed;inset:60px 0 0;background:#0e1a4a99;z-index:3}
+.banner{display:flex;gap:10px;align-items:center;background:var(--n);border-bottom:2px solid var(--y);padding:8px 4vw;font-size:.85rem}
+@media(min-width:801px){#backdrop{display:none}}
+@media(max-width:800px){
+  #burger{display:inline-flex}
+  #sidebar{position:fixed;top:60px;bottom:0;height:auto;left:0;z-index:4;transform:translateX(-105%);transition:.3s;visibility:hidden}
+  #sidebar.open{transform:none;visibility:visible}
+  .brand{font-size:.85rem}
+}
+/* narrow phones: let the role selector shrink so the top bar never overflows */
+.topbar select.sm{flex:0 1 auto;min-width:0;text-overflow:ellipsis}
+@media(max-width:480px){.topbar{gap:6px;padding:0 12px}.topbar .sm{padding:7px 11px}}

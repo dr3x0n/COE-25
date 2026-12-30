@@ -1,0 +1,1 @@
+{ "name": "coe25-hub-frontend", "private": true, "type": "module", "scripts": { "start": "python3 -m http.server 5173 --bind 127.0.0.1", "test": "node --test tests/permissions.test.js", "test:e2e": "python3 tests/e2e.py", "build:sw": "python3 tools/build-sw.py" } }
