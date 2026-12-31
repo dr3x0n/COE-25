@@ -1,50 +1,218 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="CAMPUS X is currently undergoing maintenance.">
 
-  <meta name="theme-color" content="#08080D">
-  <meta name="description" content="COE25 HUB - Your digital campus platform.">
+  <title>CAMPUS X — Under Maintenance</title>
 
-  <title>COE25 HUB</title>
-
-  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icons/icon.svg">
-  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-  <script type="module" src="js/app.js"></script>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Inter, Arial, sans-serif;
+      background: #ffffff;
+      color: #08080d;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+    }
+
+    .brand {
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      margin-bottom: 65px;
+    }
+
+    .brand span {
+      color: #1769e8;
+    }
+
+    .icon {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 30px;
+      background: #f0f5ff;
+      border: 1px solid #e1eaff;
+    }
+
+    .icon svg {
+      width: 65px;
+      height: 65px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: #f2f9e8;
+      color: #547d16;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 23px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8ac926;
+    }
+
+    h1 {
+      font-size: clamp(36px, 8vw, 50px);
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+    }
+
+    h1 span {
+      color: #1769e8;
+    }
+
+    .description {
+      max-width: 430px;
+      margin: auto;
+      color: #697386;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .progress {
+      width: 150px;
+      height: 4px;
+      margin: 32px auto;
+      background: #edf0f5;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      width: 40%;
+      height: 100%;
+      background: #1769e8;
+      border-radius: 20px;
+      animation: loading 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes loading {
+      from { transform: translateX(0); }
+      to { transform: translateX(150%); }
+    }
+
+    .contact {
+      display: inline-block;
+      padding: 14px 25px;
+      border-radius: 10px;
+      background: #08080d;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .contact:hover {
+      background: #1769e8;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      margin-top: 65px;
+      color: #9aa2b1;
+      font-size: 11px;
+      letter-spacing: 1px;
+      line-height: 2;
+    }
+
+    footer span {
+      color: #8ac926;
+    }
+
+    @media (max-width: 480px) {
+      .brand { margin-bottom: 55px; }
+      footer { margin-top: 55px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
+  <main class="container">
 
-  <a class="skip" id="skip" href="#main">Skip to content</a>
+    <div class="brand">CAMPUS <span>X</span></div>
 
-  <header id="navbar"></header>
+    <div class="icon">
+      <svg viewBox="0 0 64 64" fill="none"
+           xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 24L32 11L56 24L32 37L8 24Z"
+              fill="#1769E8"/>
+        <path d="M18 30V42C18 42 24 49 32 49C40 49 46 42 46 42V30"
+              stroke="#08080D" stroke-width="3"
+              stroke-linecap="round"/>
+        <path d="M56 25V42" stroke="#8AC926"
+              stroke-width="3" stroke-linecap="round"/>
+        <circle cx="56" cy="46" r="3" fill="#8AC926"/>
+      </svg>
+    </div>
 
-  <div id="banner" class="banner" hidden></div>
+    <div class="status">
+      <span class="dot"></span>
+      TEMPORARILY UNAVAILABLE
+    </div>
 
-  <div id="shell">
-    <aside id="sidebar" aria-label="Application navigation"></aside>
+    <h1>We're making<br>things <span>better.</span></h1>
 
-    <main id="main" tabindex="-1"></main>
-  </div>
+    <p class="description">
+      CAMPUS X is currently undergoing scheduled maintenance.
+      We're working behind the scenes to improve your campus
+      experience. We'll be back soon.
+    </p>
 
-  <div id="backdrop" hidden></div>
+    <div class="progress">
+      <span></span>
+    </div>
 
-  <footer id="footer"></footer>
+    <a class="contact" href="mailto:support@campusx.com">
+      Contact Support →
+    </a>
 
-  <div id="toasts" role="status" aria-live="polite"></div>
+    <footer>
+      © 2026 CAMPUS X. ALL RIGHTS RESERVED.
+      <br>
+      LEARN <span>•</span> CONNECT <span>•</span> GROW
+    </footer>
 
-  <noscript>
-    <p>Please enable JavaScript to use COE25 HUB.</p>
-  </noscript>
-
+  </main>
 </body>
 </html>

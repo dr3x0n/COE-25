@@ -1,5 +1,12 @@
 
-// UI role map. FastAPI and Supabase RLS enforce actual access.
+/**
+ * COE25 HUB role definitions.
+ *
+ * This file controls UI role labels, dashboard destinations
+ * and frontend permission mapping.
+ *
+ * Actual authorization is enforced by FastAPI and Supabase RLS.
+ */
 
 export const ROLES = {
   guest: {
@@ -83,12 +90,15 @@ const STUDENT = [
 export const ROLE_PERMISSIONS = {
   guest: [],
 
+  // Can access basic account features and submit verification.
   unverified_student: [
     ...ACCOUNT,
     'verification.submit'
   ],
 
-  verified_student: STUDENT,
+  verified_student: [
+    ...STUDENT
+  ],
 
   cr: [
     ...STUDENT,

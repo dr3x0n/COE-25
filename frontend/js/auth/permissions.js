@@ -7,6 +7,7 @@ const DB_MANAGED = new Set([
   'users.manage',
   'users.invite',
   'users.suspend',
+  'verification.submit',
   'verification.review',
   'departments.manage',
   'programmes.manage',
@@ -35,34 +36,54 @@ const grants = (role, perm) => {
 const sameId = (a, b) =>
   a != null && b != null && String(a) === String(b);
 
+function validAssignment(assignment) {
+  if (
+    !assignment ||
+    typeof assignment !== 'object' ||
+    !Object.hasOwn(ROLES, assignment.role) ||
+    ['guest', 'unverified_student'].includes(assignment.role)
+  ) {
+    return false;
+  }
+
+  const scope = assignment.scope;
+
+  if (scope == null) return true;
+
+  return (
+    typeof scope === 'object' &&
+    typeof scope.type === 'string' &&
+    scope.id != null
+  );
+}
+
 export function normaliseSession(me) {
-  if (!me || !me.id) return null;
+  if (!me || typeof me !== 'object' || !me.id) {
+    return null;
+  }
 
   const emailVerified = me.email_verified === true;
   const studentVerified = me.student_verified === true;
   const suspended = me.suspended === true;
 
-  let assignments = (me.roles || []).filter(
-    (assignment) =>
-      assignment &&
-      Object.hasOwn(ROLES, assignment.role) &&
-      !['guest', 'unverified_student'].includes(assignment.role)
-  );
+  let assignments = Array.isArray(me.roles)
+    ? me.roles.filter(validAssignment)
+    : [];
 
   if (!emailVerified || suspended) {
     assignments = [];
   } else if (!studentVerified) {
     assignments = assignments.filter(
-      (assignment) =>
+      ({ role }) =>
         ![
           'verified_student',
           'cr',
           'club_leader'
-        ].includes(assignment.role)
+        ].includes(role)
     );
   } else if (
     !assignments.some(
-      (assignment) => assignment.role === 'verified_student'
+      ({ role }) => role === 'verified_student'
     )
   ) {
     assignments.push({ role: 'verified_student' });
@@ -72,33 +93,54 @@ export function normaliseSession(me) {
     assignments = [{ role: 'unverified_student' }];
   }
 
-  const permissions = Array.isArray(me.permissions)
+  const activePermissions = new Set(
+    assignments.flatMap(
+      ({ role }) => ROLE_PERMISSIONS[role] || []
+    )
+  );
+
+  const permissions = emailVerified && !suspended &&
+    Array.isArray(me.permissions)
     ? me.permissions.filter(
-        (permission) => typeof permission === 'string'
+        (permission) =>
+          typeof permission === 'string' &&
+          activePermissions.has(permission)
       )
     : [];
 
-  const permissionGrants = Array.isArray(me.permission_grants)
-    ? me.permission_grants.filter(
-        (grant) =>
-          grant &&
-          typeof grant.permission === 'string' &&
-          (
-            grant.role == null ||
-            assignments.some(
-              (assignment) =>
-                assignment.role === grant.role &&
-                (
-                  grant.scope_id == null
-                    ? !assignment.scope
-                    : sameId(
-                        assignment.scope?.id,
-                        grant.scope_id
-                      )
-                )
-            )
-          )
-      )
+  const permissionGrants = emailVerified && !suspended &&
+    Array.isArray(me.permission_grants)
+    ? me.permission_grants.filter((grant) => {
+        if (
+          !grant ||
+          typeof grant.permission !== 'string'
+        ) {
+          return false;
+        }
+
+        // Direct user permission.
+        if (grant.role == null) {
+          return true;
+        }
+
+        // Role-based grant must match an active assignment.
+        return assignments.some((assignment) => {
+          if (assignment.role !== grant.role) {
+            return false;
+          }
+
+          const assignmentScope =
+            assignment.scope?.id ?? null;
+
+          const grantScope = grant.scope_id ?? null;
+
+          return (
+            assignmentScope == null
+              ? grantScope == null
+              : sameId(assignmentScope, grantScope)
+          );
+        });
+      })
     : [];
 
   return {
@@ -109,14 +151,13 @@ export function normaliseSession(me) {
     studentVerified,
     suspended,
     assignments,
-    permissions: emailVerified && !suspended ? permissions : [],
-    permissionGrants:
-      emailVerified && !suspended ? permissionGrants : []
+    permissions,
+    permissionGrants
   };
 }
 
 export const rolesOf = (session) =>
-  session
+  session && Array.isArray(session.assignments)
     ? [...new Set(
         session.assignments.map(
           (assignment) => assignment.role
@@ -125,13 +166,20 @@ export const rolesOf = (session) =>
     : ['guest'];
 
 function hasDatabaseGrant(session, perm, scopeId) {
-  const grantsForPermission = (
-    session.permissionGrants || []
-  ).filter((grant) => grant.permission === perm);
+  if (
+    !session ||
+    !Array.isArray(session.permissionGrants)
+  ) {
+    return false;
+  }
 
-  return grantsForPermission.some((grant) => {
-    // Direct user permission (user_permissions table).
-    if (grant.role == null) return true;
+  return session.permissionGrants.some((grant) => {
+    if (grant.permission !== perm) return false;
+
+    // Direct user permission.
+    if (grant.role == null) {
+      return true;
+    }
 
     const assignment = session.assignments.find(
       (item) => item.role === grant.role
@@ -139,59 +187,71 @@ function hasDatabaseGrant(session, perm, scopeId) {
 
     if (!assignment) return false;
 
-    const assignmentScope = assignment.scope?.id ?? null;
+    const assignmentScope =
+      assignment.scope?.id ?? null;
+
     const grantScope = grant.scope_id ?? null;
 
-    // Grant and active assignment must have matching scope.
+    // Grant must match the active role assignment.
     if (
-      assignmentScope != null &&
-      !sameId(assignmentScope, grantScope)
+      assignmentScope == null
+        ? grantScope != null
+        : !sameId(assignmentScope, grantScope)
     ) {
       return false;
     }
 
-    if (
-      assignmentScope == null &&
-      grantScope != null
-    ) {
-      return false;
-    }
-
-    // A global grant applies globally.
     if (grantScope == null) return true;
 
-    // A scoped grant applies only to its matching scope.
-    if (scopeId == null) return true;
-
-    return sameId(grantScope, scopeId);
+    return scopeId == null ||
+      sameId(grantScope, scopeId);
   });
 }
 
 export function can(session, perm, scopeId) {
   if (!perm) return true;
-  if (!session || session.suspended) return false;
+
+  if (
+    !session ||
+    session.suspended ||
+    !session.emailVerified
+  ) {
+    return false;
+  }
 
   const roles = rolesOf(session);
 
-  if (roles.includes('platform_owner')) return true;
+  if (roles.includes('platform_owner')) {
+    return true;
+  }
 
   if (DB_MANAGED.has(perm)) {
     return hasDatabaseGrant(session, perm, scopeId);
   }
 
   return session.assignments.some((assignment) => {
-    if (!grants(assignment.role, perm)) return false;
+    if (!grants(assignment.role, perm)) {
+      return false;
+    }
 
     const scope = assignment.scope;
 
-    if (scopeId == null || !scope) return true;
+    if (scopeId == null || !scope) {
+      return true;
+    }
 
     return sameId(scope.id, scopeId);
   });
 }
 
 export function scopesFor(session, perm, type) {
-  if (!session || session.suspended) return [];
+  if (
+    !session ||
+    session.suspended ||
+    !session.emailVerified
+  ) {
+    return [];
+  }
 
   const seen = new Map();
 
@@ -202,7 +262,7 @@ export function scopesFor(session, perm, type) {
       grants(assignment.role, perm)
     ) {
       seen.set(
-        assignment.scope.id,
+        String(assignment.scope.id),
         assignment.scope
       );
     }
@@ -234,7 +294,13 @@ const MANAGEMENT_ROLES = [
 ];
 
 export function homeFor(session) {
-  if (!session || session.suspended) return '/';
+  if (!session || session.suspended) {
+    return '/';
+  }
+
+  if (!session.emailVerified) {
+    return '/';
+  }
 
   const roles = rolesOf(session);
 
@@ -255,14 +321,27 @@ export function homeFor(session) {
 }
 
 export function checkAccess(route, session) {
-  if (route.guestOnly && session) return 'home';
-
-  if (!route.perm) {
-    return session?.suspended ? 'forbidden' : 'ok';
+  if (route.guestOnly && session) {
+    return 'home';
   }
 
-  if (!session) return 'login';
-  if (session.suspended) return 'forbidden';
+  if (!session) {
+    return route.perm ? 'login' : 'ok';
+  }
 
-  return can(session, route.perm) ? 'ok' : 'forbidden';
+  if (session.suspended) {
+    return 'forbidden';
+  }
+
+  if (!session.emailVerified) {
+    return route.perm ? 'forbidden' : 'ok';
+  }
+
+  if (!route.perm) {
+    return 'ok';
+  }
+
+  return can(session, route.perm)
+    ? 'ok'
+    : 'forbidden';
 }

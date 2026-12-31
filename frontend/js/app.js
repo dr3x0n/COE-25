@@ -3,6 +3,7 @@ import { el, html, fragment } from './utils/dom.js';
 import { routes } from './routes.js';
 import { parseHash, matchRoute, navRoutes } from './router.js';
 import { checkAccess, homeFor } from './auth/permissions.js';
+
 import {
   getSession,
   onSessionChange,
@@ -13,8 +14,9 @@ import {
 
 import { config } from './config.js';
 import { createClient } from './vendor/supabase-js.js';
-import { createSupabaseProvider } from './services/supabase.js';
+import { createSupabaseProvider } from './services/supabase.example.js';
 import { setAuthProvider } from './services/auth.service.js';
+
 import { renderNavbar } from '../components/navbar.js';
 import { renderSidebar } from '../components/sidebar.js';
 import { renderFooter } from '../components/footer.js';
@@ -27,7 +29,10 @@ import { forbidden, notFound } from '../pages/system.js';
 const $ = id => document.getElementById(id);
 const main = $('main');
 
-const closeNav = initMobileNav($('sidebar'), $('backdrop'));
+const closeNav = initMobileNav(
+  $('sidebar'),
+  $('backdrop')
+);
 
 let firstRender = true;
 
@@ -54,25 +59,40 @@ function render() {
     : 'ok';
 
   if (access === 'login') {
-    return location.replace(
+    location.replace(
       `#/login?next=${encodeURIComponent(path)}`
     );
+    return;
   }
 
   if (access === 'home') {
-    return location.replace(`#${homeFor(session)}`);
+    location.replace(`#${homeFor(session)}`);
+    return;
   }
 
   const application = isApplication(path);
   const authenticated = Boolean(session);
-  const publicPage = !application &&
-    route?.section === 'Public';
 
-  const authPage = route?.section === 'Authentication';
+  const publicPage =
+    !application && route?.section === 'Public';
 
-  document.body.classList.toggle('public-layout', publicPage);
-  document.body.classList.toggle('auth-layout', authPage);
-  document.body.classList.toggle('app-layout', application);
+  const authPage =
+    route?.section === 'Authentication';
+
+  document.body.classList.toggle(
+    'public-layout',
+    publicPage
+  );
+
+  document.body.classList.toggle(
+    'auth-layout',
+    authPage
+  );
+
+  document.body.classList.toggle(
+    'app-layout',
+    application
+  );
 
   closeModals();
   closeNav();
@@ -82,7 +102,12 @@ function render() {
   $('backdrop').hidden = true;
 
   if (application && authenticated) {
-    renderNavbar($('navbar'), session, { onPreview: setPreviewRole });
+    renderNavbar(
+      $('navbar'),
+      session,
+      { onPreview: setPreviewRole }
+    );
+
     renderSidebar(
       $('sidebar'),
       navRoutes(routes, session),
@@ -91,7 +116,11 @@ function render() {
   } else {
     $('sidebar').replaceChildren();
 
-    renderNavbar($('navbar'), session, { onPreview: setPreviewRole });
+    renderNavbar(
+      $('navbar'),
+      session,
+      { onPreview: setPreviewRole }
+    );
   }
 
   $('banner').hidden = !session?.preview;
@@ -103,13 +132,16 @@ function render() {
       title: 'Page not found',
       section: 'Error'
     };
+
     page = notFound;
+
   } else if (access === 'forbidden') {
     route = {
       ...route,
       title: 'Access denied',
       heading: null
     };
+
     page = forbidden;
   }
 
@@ -136,9 +168,13 @@ function render() {
     );
 
   } catch (error) {
-    console.error(error);
+    console.error('Page rendering failed:', error);
+
     main.replaceChildren(
-      errorState('This page could not be displayed.', render)
+      errorState(
+        'This page could not be displayed.',
+        render
+      )
     );
   }
 
@@ -146,7 +182,10 @@ function render() {
   void main.offsetWidth;
   main.classList.add('enter');
 
-  renderFooter($('footer'), Boolean(config.apiBaseUrl));
+  renderFooter(
+    $('footer'),
+    Boolean(config.apiBaseUrl)
+  );
 
   scrollTo(0, 0);
 
@@ -160,60 +199,89 @@ function render() {
 async function start() {
   main.replaceChildren(loadingState());
 
-  const search = new URLSearchParams(location.search);
-
-  if (!location.hash &&
-      (search.has('code') || search.has('error'))) {
-    history.replaceState(
-      null,
-      '',
-      `${location.search}#/auth/callback`
+  try {
+    const search = new URLSearchParams(
+      location.search
     );
-  }
 
-  if (!location.hash && search.get('flow') === 'recovery') {
-    history.replaceState(
-      null,
-      '',
-      `${location.search}#/reset-password`
-    );
-  }
-
-  if (config.supabaseUrl && config.supabaseAnonKey) {
-    setAuthProvider(createSupabaseProvider(createClient));
-  }
-
-  onSessionChange(render);
-
-  addEventListener('hashchange', render);
-  addEventListener('coe:refresh', render);
-
-  addEventListener('coe:unauthorised', () => {
-    if (getSession()) {
-      expireSession();
-      toast('Your session has ended. Log in again.', 'error');
+    if (
+      !location.hash &&
+      (search.has('code') || search.has('error'))
+    ) {
+      history.replaceState(
+        null,
+        '',
+        `${location.pathname}${location.search}#/auth/callback`
+      );
     }
-  });
 
-  addEventListener('offline', () =>
-    toast('You are offline.', 'error')
-  );
+    if (
+      !location.hash &&
+      search.get('flow') === 'recovery'
+    ) {
+      history.replaceState(
+        null,
+        '',
+        `${location.pathname}${location.search}#/reset-password`
+      );
+    }
 
-  addEventListener('online', () =>
-    toast('Back online.', 'success')
-  );
+    // Connect Supabase before loading the session.
+    if (
+      config.supabaseUrl &&
+      config.supabaseAnonKey
+    ) {
+      setAuthProvider(
+        createSupabaseProvider(createClient)
+      );
+    }
 
-  $('skip').addEventListener('click', event => {
-    event.preventDefault();
-    main.focus();
-  });
+    onSessionChange(render);
 
-  await refreshSession();
+    addEventListener('hashchange', render);
+    addEventListener('coe:refresh', render);
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker
-      .register('./sw.js')
-      .catch(console.warn);
+    addEventListener('coe:unauthorised', () => {
+      if (getSession()) {
+        expireSession();
+
+        toast(
+          'Your session has ended. Log in again.',
+          'error'
+        );
+      }
+    });
+
+    addEventListener('offline', () => {
+      toast('You are offline.', 'error');
+    });
+
+    addEventListener('online', () => {
+      toast('Back online.', 'success');
+    });
+
+    $('skip')?.addEventListener('click', event => {
+      event.preventDefault();
+      main.focus();
+    });
+
+    await refreshSession();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('./sw.js')
+        .catch(console.warn);
+    }
+
+  } catch (error) {
+    console.error('COE25 startup failed:', error);
+
+    main.replaceChildren(
+      errorState(
+        error.message || 'Application startup failed.',
+        start
+      )
+    );
   }
 }
 
